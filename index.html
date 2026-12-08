@@ -72,16 +72,15 @@ body.dim #time small{display:none}
 </div>
 <script>
 // ===== إعدادات المباريات (تلقائية) =====
-const API_KEY="de38bf9d407b48db979713ebbe1601aa"; // مفتاح مجاني من football-data.org
+const PROXY="https://matches.abderrahim-bouketta.workers.dev/"; // وسيط Cloudflare (المفتاح محفوظ فيه)
 const COMPS="CL,PD,PL,SA,BL1,FL1"; // CL شامبيونز، PD الليغا، PL البريميرليغ، SA سيري آ، BL1 بوندسليغا، FL1 ليغ 1
 const TEAMS=[]; // مثال: ["Real Madrid","Barcelona","PSG"] — فارغة = كل المباريات
 let MATCHES=[],mErr="";
 async function loadMatches(){
  try{MATCHES=JSON.parse(localStorage.getItem("tvm")||"[]")}catch(e){}
- if(API_KEY.startsWith("PUT_")){mErr="حط مفتاح API في بداية الكود";matches();return}
- const iso=d=>d.toISOString().slice(0,10),n=new Date(),e=new Date(Date.now()+7*864e5);
+  const iso=d=>d.toISOString().slice(0,10),n=new Date(),e=new Date(Date.now()+7*864e5);
  try{
-  const r=await fetch("https://api.football-data.org/v4/matches?dateFrom="+iso(n)+"&dateTo="+iso(e)+"&competitions="+COMPS,{headers:{"X-Auth-Token":API_KEY}});
+  const r=await fetch(PROXY+"?dateFrom="+iso(n)+"&dateTo="+iso(e)+"&competitions="+COMPS);
   if(!r.ok)throw new Error(r.status);
   const j=await r.json();
   MATCHES=(j.matches||[]).map(m=>({t:m.utcDate,a:m.homeTeam.shortName||m.homeTeam.name,b:m.awayTeam.shortName||m.awayTeam.name,c:m.competition.name}))
